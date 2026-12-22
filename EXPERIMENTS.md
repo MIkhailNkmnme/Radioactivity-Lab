@@ -9,6 +9,10 @@
 
 ### 001 · Дыхание
 
+[▶ Слушать в браузере](https://mikhailnkmnme.github.io/Radioactivity-Lab/) · [Скачать WAV](https://mikhailnkmnme.github.io/Radioactivity-Lab/001-Dyhanie.wav)
+
+Звук заново синтезирован по формулам первого генератора. Чтобы воспроизвести его самостоятельно, выполните
+
 ```bash
 python3 demo_001.py
 ```

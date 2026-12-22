@@ -11,3 +11,6 @@ example-*/
 data/
 history/
 *.pyc
+
+# Публикуем только воспроизводимый синтез 001.
+!/docs/001-Dyhanie.wav

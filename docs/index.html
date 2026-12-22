@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="16 секунд первого звучания Лабы. Слушать опыт 001 «Дыхание», познакомиться с мультфильмом «Контакт» и песней Kraftwerk.">
+  <title>001 · Дыхание — Radioactivity Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://github.com/MIkhailNkmnme/Radioactivity-Lab"><span aria-hidden="true">☢</span> Radioactivity Lab</a>
+    <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab#map">Все опыты ↗</a>
+  </header>
+  <main>
+    <section aria-labelledby="title">
+      <div class="label">Опыт 001 &nbsp; / &nbsp; Первое дыхание</div>
+      <h1 id="title">Дыхание</h1>
+      <p class="intro">Источник звука неподвижен. В какой момент вам кажется, что он приближается или отдаляется?</p>
+      <div class="player">
+        <audio controls preload="none" src="001-Dyhanie.wav" aria-label="Дыхание"></audio>
+        <div class="transport" hidden>
+          <button id="play" aria-label="Слушать Дыхание"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 4 L26 15 8 26 Z"/></svg></button>
+          <div class="timeline">
+            <div class="track">
+              <canvas aria-hidden="true"></canvas>
+              <input aria-label="Позиция в записи, секунды" type="range" min="0" max="16" step="0.01" value="0">
+            </div>
+            <div class="scale"><span id="elapsed">0:00</span><span>0:16</span></div>
+          </div>
+        </div>
+        <div class="meta">
+          <span>WAV · 16 кГц · моно</span>
+          <a href="001-Dyhanie.wav" download>Скачать WAV ↓</a>
+        </div>
+      </div>
+      <p class="note">Первый генератор сразу отправлял звук на динамики. Эти 16 секунд заново рассчитаны по его формулам. Два колебания связаны между собой, громкость постепенно меняется. Для повторяемости мы зафиксировали случайную составляющую шума. <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/demo_001.py">Код генератора ↗</a></p>
+    </section>
+    <h2>Звук и контакт</h2>
+    <div class="works">
+      <article>
+        <div class="label">Мультфильм · 1978</div>
+        <h3>Контакт</h3>
+        <p>Владимир Тарасов · Союзмультфильм</p>
+        <p>У художника и пришельца нет общего языка. Прислушайтесь, как один подхватывает мелодию другого и как меняется их общение.</p>
+        <div class="actions">
+          <a class="watch" data-id="NuWzVS8ypQU" href="https://www.youtube.com/watch?v=NuWzVS8ypQU">▶ &nbsp;Смотреть</a>
+          <a href="https://www.youtube.com/watch?v=NuWzVS8ypQU" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+      </article>
+      <article>
+        <div class="label">Песня · 1975</div>
+        <h3>Radioactivity</h3>
+        <p>Kraftwerk · Radio-Activity · ремастер 2009</p>
+        <p>В песне перекликаются два образа невидимых волн — радиоэфир и излучение. В названии Лабы мы услышали ещё один смысл — способность самой начать звучать.</p>
+        <div class="actions">
+          <a class="watch" data-id="X--F5b5IdqU" href="https://www.youtube.com/watch?v=X--F5b5IdqU">▶ &nbsp;Слушать</a>
+          <a href="https://www.youtube.com/watch?v=X--F5b5IdqU" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+        <a class="lyrics" href="https://lyrsense.com/kraftwerk_/radioactivity_k" target="_blank" rel="noopener">Оригинал и русский перевод ↗</a>
+      </article>
+    </div>
+    <footer>Плееры YouTube загружаются только при нажатии. Если ролик недоступен на странице, откройте его на YouTube.</footer>
+  </main>
+</body>
+</html>
