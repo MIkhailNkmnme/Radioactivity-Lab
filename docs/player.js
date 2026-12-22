@@ -1,6 +1,6 @@
 const audio = document.querySelector('audio');
 const play = document.querySelector('#play');
-const slider = document.querySelector('input');
+const slider = document.querySelector('#record-panel input');
 const canvas = document.querySelector('#record-panel canvas');
 const clock = document.querySelector('#elapsed');
 const transport = document.querySelector('.transport');
@@ -57,7 +57,7 @@ async function waveform() {
     play.setAttribute('aria-label', audio.paused ? 'Слушать Дыхание' : 'Пауза');
     draw();
   };
-  play.onclick = () => audio.paused ? audio.play().catch(nativeControls) : audio.pause();
+  play.onclick = () => audio.paused ? playRecording() : audio.pause();
   slider.oninput = () => {audio.currentTime = Number(slider.value); draw();};
   for (const event of ['timeupdate','play','pause','ended','seeked']) audio.addEventListener(event, sync);
   audio.hidden = true;
@@ -76,6 +76,67 @@ const liveClock = document.querySelector('#live-clock');
 const liveGraph = livePanel.querySelector('.track canvas');
 const meter = new Float32Array(16 * 20);
 let live = null;
+
+const level = document.querySelector('#level');
+const percent = document.querySelector('#percent');
+const mute = document.querySelector('#mute');
+const levelKey = 'radioactivity-lab.001.volume';
+let previousLevel = 100;
+let recordGain;
+
+// Some mobile browsers keep HTML media at a fixed volume. On those devices
+// connect the recording to a separate gain node on the first user gesture.
+audio.volume = .5;
+const nativeVolume = audio.volume === .5;
+audio.volume = 1;
+
+function playRecording() {
+  if (!nativeVolume && window.AudioContext) {
+    if (!recordGain) {
+      const context = new AudioContext();
+      recordGain = context.createGain();
+      recordGain.gain.value = level.valueAsNumber / 100;
+      context.createMediaElementSource(audio).connect(recordGain).connect(context.destination);
+    }
+    recordGain.context.resume().catch(nativeControls);
+  }
+  audio.play().catch(nativeControls);
+}
+
+function setLevel(value) {
+  if (value > 0) previousLevel = value;
+  level.value = value;
+  percent.textContent = value + '%';
+  level.setAttribute('aria-valuetext', percent.textContent);
+  mute.classList.toggle('muted', value === 0);
+  mute.title = value ? 'Выключить звук' : 'Включить звук';
+  mute.setAttribute('aria-label', mute.title);
+  const gain = value / 100;
+  if (nativeVolume) audio.volume = gain;
+  else audio.muted = !value;
+  for (const node of [recordGain, live?.volume]) {
+    if (!node) continue;
+    const now = node.context.currentTime;
+    node.gain.cancelScheduledValues(now);
+    node.gain.setValueAtTime(node.gain.value, now);
+    node.gain.linearRampToValueAtTime(gain, now + .025);
+  }
+}
+
+function changeLevel(value) {
+  setLevel(value);
+  try {
+    localStorage.setItem(levelKey, JSON.stringify({value, previousLevel}));
+  } catch { /* Private browsing may disable persistence. */ }
+}
+
+level.oninput = () => changeLevel(level.valueAsNumber);
+mute.onclick = () => changeLevel(level.valueAsNumber ? 0 : previousLevel);
+let saved;
+try { saved = JSON.parse(localStorage.getItem(levelKey)); } catch {}
+const validLevel = n => Number.isInteger(n) && n >= 0 && n <= 100;
+if (validLevel(saved?.previousLevel) && saved.previousLevel) previousLevel = saved.previousLevel;
+setLevel(validLevel(saved?.value) ? saved.value : 100);
 
 function drawLive() {
   const w = liveGraph.clientWidth, h = liveGraph.clientHeight;
@@ -167,7 +228,7 @@ async function startLive() {
       if (!document.hidden) drawLive();
     };
     volume.gain.setValueAtTime(0, context.currentTime);
-    volume.gain.linearRampToValueAtTime(1, context.currentTime + .025);
+    volume.gain.linearRampToValueAtTime(level.valueAsNumber / 100, context.currentTime + .025);
     node.connect(volume).connect(context.destination);
     const status = () => {
       if (live === session) liveState.textContent = context.state === 'running' ? 'Синтез · без ограничения' : 'Звук приостановлен браузером';
@@ -198,11 +259,11 @@ recordMode.onclick = () => {
   const wasPlaying = Boolean(live);
   stopLive();
   selectMode(false);
-  if (wasPlaying) audio.play().catch(nativeControls);
+  if (wasPlaying) playRecording();
 };
 window.addEventListener('pagehide', () => {stopLive(); audio.pause();});
 window.addEventListener('resize', drawLive);
-document.querySelector('.modes').hidden = false;
+document.querySelector('.player-tools').hidden = false;
 if (location.hash === '#live') {
   selectMode(true);
   drawLive();

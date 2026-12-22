@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Живой синтез без ограничения времени и 16 секунд восстановленной записи. Слушать опыт 001 «Дыхание», познакомиться с мультфильмом «Контакт» и песней Kraftwerk.">
   <title>001 · Дыхание — Radioactivity Lab</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="scope.js" defer></script>
-  <script src="player.js?v=3" defer></script>
+  <script src="player.js?v=4" defer></script>
 </head>
 <body>
   <header>
@@ -20,9 +20,23 @@
       <h1 id="title">Дыхание</h1>
       <p class="intro">Источник звука неподвижен. В какой момент вам кажется, что он приближается или отдаляется?</p>
       <div class="player">
-        <div class="modes" role="group" aria-label="Режим звучания" hidden>
-          <button id="record-mode" aria-pressed="true" aria-controls="record-panel">Запись</button>
-          <button id="live-mode" aria-pressed="false" aria-controls="live-panel">∞ Живое дыхание</button>
+        <div class="player-tools" hidden>
+          <div class="modes" role="group" aria-label="Режим звучания">
+            <button id="record-mode" aria-pressed="true" aria-controls="record-panel">Запись</button>
+            <button id="live-mode" aria-pressed="false" aria-controls="live-panel">∞ Живое дыхание</button>
+          </div>
+          <div class="level">
+            <button id="mute" aria-label="Выключить звук" title="Выключить звук">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+                <path class="sound" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+                <path class="silent" d="M16 9.5l5 5m0-5-5 5"/>
+              </svg>
+            </button>
+            <label for="level">Громкость</label>
+            <input id="level" type="range" min="0" max="100" step="1" value="100">
+            <output for="level" id="percent">100%</output>
+          </div>
         </div>
         <div id="record-panel">
           <audio controls preload="none" src="001-Dyhanie.wav" aria-label="Дыхание"></audio>
