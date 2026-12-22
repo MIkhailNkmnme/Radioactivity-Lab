@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Живой синтез без ограничения времени и 16 секунд восстановленной записи. Слушать опыт 001 «Дыхание», познакомиться с мультфильмом «Контакт» и песней Kraftwerk.">
   <title>001 · Дыхание — Radioactivity Lab</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="player.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="scope.js" defer></script>
+  <script src="player.js?v=3" defer></script>
 </head>
 <body>
   <header>
@@ -48,6 +49,20 @@
               <div class="scale"><span id="live-clock">0:00</span><span>Последние 16 с</span></div>
             </div>
           </div>
+          <div class="scope">
+            <div class="scope-controls">
+              <div role="group" aria-label="Показать колебания">
+                <button id="wave-view" aria-pressed="true">Волны</button>
+                <button id="hz-view" aria-pressed="false">Частоты</button>
+              </div>
+              <button id="hold" disabled>Стоп-кадр</button>
+            </div>
+            <div class="key">
+              <span>1 · <b id="first-hz">—</b> Гц</span>
+              <span>2 · <b id="second-hz">—</b> Гц</span>
+            </div>
+            <canvas id="signals" role="img" aria-label="Две волны за 20 миллисекунд"></canvas>
+          </div>
           <div class="meta">
             <span id="live-state" role="status">Готов к запуску</span>
             <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/docs/breath.js">Код синтеза ↗</a>
@@ -55,7 +70,7 @@
         </div>
       </div>
       <p class="note" id="record-note">Первые 16 секунд заново рассчитаны по формулам генератора 001. В этой версии шум зафиксирован, поэтому при каждом запуске вы слышите один и тот же фрагмент. <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/demo_001.py">Код генератора ↗</a></p>
-      <p class="note" id="live-note" hidden>Браузер непрерывно рассчитывает звук. Два колебания связаны между собой, громкость меняется, каждый запуск добавляет новый рисунок шума. График показывает последние 16 секунд. Чтобы закончить, нажмите ■.</p>
+      <p class="note" id="live-note" hidden>Браузер непрерывно рассчитывает звук. Два колебания связаны между собой, громкость меняется, каждый запуск добавляет новый рисунок шума. Сверху виден общий уровень звука за 16 секунд. «Волны» показывают оба колебания за 20 мс до добавления шума и общей регулировки громкости. «Частоты» показывают, как меняется высота каждого тона за 4 секунды. «Стоп-кадр» останавливает только нижний график.</p>
     </section>
     <h2>Звук и контакт</h2>
     <div class="works">

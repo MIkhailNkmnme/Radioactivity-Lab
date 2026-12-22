@@ -28,7 +28,7 @@ audio {width:100%}
 .round:hover {background:#b3ffda}
 .timeline {flex:1;min-width:0}
 .track {position:relative;height:clamp(76px,12vw,115px)}
-canvas,input {position:absolute;inset:0;width:100%;height:100%;margin:0}
+.track canvas,input {position:absolute;inset:0;width:100%;height:100%;margin:0}
 input {opacity:0;cursor:pointer}
 .track:focus-within, :focus-visible {outline:2px solid var(--green);outline-offset:4px}
 .scale,.meta {color:var(--dim);font-size:14px}
@@ -47,3 +47,17 @@ article p {margin:0 0 14px}
 iframe {display:block;width:100%;aspect-ratio:16/9;border:0;margin-top:16px}
 footer {border-top:1px solid var(--line);font-size:13px;margin:28px 0;padding:20px 0}
 @media(max-width:700px){.works {grid-template-columns:100%}.brand {font-size:15px}header,.meta {font-size:13px}}
+
+.scope {border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.scope-controls,.scope-controls div,.key {display:flex;align-items:center;gap:6px}
+.scope-controls {justify-content:space-between}
+.scope button {background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:9px;font:600 14px/1.2 system-ui,sans-serif;padding:10px 14px;cursor:pointer}
+.scope button[aria-pressed=true],.scope button:hover:enabled {background:#203a38;border-color:#548876;color:var(--green)}
+.scope button:disabled {cursor:default;opacity:.6}
+.key {gap:24px;font-size:14px;font-variant-numeric:tabular-nums;margin:16px 0 6px}
+.key span {display:flex;align-items:center;gap:4px;color:#ffca82}
+.key span+span {color:#84c8ff}
+.key span:before {content:"";width:20px;height:3px;background:currentColor;border-radius:2px;margin-right:3px}
+#signals {display:block;width:100%;height:clamp(140px,20vw,182px)}
+@media(max-width:430px){.scope button {font-size:13px;padding:10px 7px}.key{gap:16px}}
+@media(max-width:345px){.scope button {font-size:12px;padding:10px 5px}.key{gap:8px;font-size:13px}}

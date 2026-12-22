@@ -1,7 +1,7 @@
 const audio = document.querySelector('audio');
 const play = document.querySelector('#play');
 const slider = document.querySelector('input');
-const canvas = document.querySelector('canvas');
+const canvas = document.querySelector('#record-panel canvas');
 const clock = document.querySelector('#elapsed');
 const transport = document.querySelector('.transport');
 
@@ -73,7 +73,7 @@ const livePanel = document.querySelector('#live-panel');
 const livePlay = document.querySelector('#live-play');
 const liveState = document.querySelector('#live-state');
 const liveClock = document.querySelector('#live-clock');
-const liveGraph = livePanel.querySelector('canvas');
+const liveGraph = livePanel.querySelector('.track canvas');
 const meter = new Float32Array(16 * 20);
 let live = null;
 
@@ -125,6 +125,7 @@ async function startLive() {
   audio.pause();
   closeVideo();
   meter.fill(0);
+  scope.reset();
   liveClock.textContent = '0:00';
   drawLive();
   let context;
@@ -147,7 +148,7 @@ async function startLive() {
       stopLive('Для синтеза нужен браузер с AudioWorklet и HTTPS');
       return;
     }
-    await Promise.all([context.resume(), context.audioWorklet.addModule('breath.js')]);
+    await Promise.all([context.resume(), context.audioWorklet.addModule('breath.js?v=3')]);
     if (live !== session) return;
     const node = session.node = new AudioWorkletNode(context, 'breath-001', {
       numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1]
@@ -162,6 +163,7 @@ async function startLive() {
       liveClock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
       meter.copyWithin(0, 1);
       meter[meter.length - 1] = data.peak;
+      scope.update(data, context.sampleRate);
       if (!document.hidden) drawLive();
     };
     volume.gain.setValueAtTime(0, context.currentTime);
