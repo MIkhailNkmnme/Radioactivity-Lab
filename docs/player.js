@@ -67,6 +67,145 @@ async function waveform() {
   sync();
 }
 
+const recordMode = document.querySelector('#record-mode');
+const liveMode = document.querySelector('#live-mode');
+const livePanel = document.querySelector('#live-panel');
+const livePlay = document.querySelector('#live-play');
+const liveState = document.querySelector('#live-state');
+const liveClock = document.querySelector('#live-clock');
+const liveGraph = livePanel.querySelector('canvas');
+const meter = new Float32Array(16 * 20);
+let live = null;
+
+function drawLive() {
+  const w = liveGraph.clientWidth, h = liveGraph.clientHeight;
+  if (!w || !h) return;
+  const scale = window.devicePixelRatio || 1;
+  const ctx = liveGraph.getContext('2d');
+  if (liveGraph.width !== Math.round(w * scale) || liveGraph.height !== Math.round(h * scale)) {
+    liveGraph.width = Math.round(w * scale);
+    liveGraph.height = Math.round(h * scale);
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const count = Math.min(meter.length, Math.floor(w / 4));
+  for (let i = 0; i < count; i++) {
+    let peak = 0;
+    for (let j = Math.floor(i * meter.length / count); j < Math.floor((i+1) * meter.length / count); j++) {
+      peak = Math.max(peak, meter[j]);
+    }
+    // Maximum gain of the generator is 0.105.
+    const height = Math.max(2, peak / .105 * (h - 4));
+    ctx.fillStyle = peak ? '#8ee1b7' : '#5f9397';
+    ctx.fillRect(i * w / count, (h - height) / 2, 2, height);
+  }
+}
+
+function stopLive(message = 'Остановлено') {
+  if (!live) return;
+  const {context, node, volume} = live;
+  live = null;
+  if (node) node.port.onmessage = null;
+  if (volume && context.state === 'running') {
+    const now = context.currentTime;
+    volume.gain.cancelScheduledValues(now);
+    volume.gain.setValueAtTime(volume.gain.value, now);
+    volume.gain.linearRampToValueAtTime(0, now + .025);
+    setTimeout(() => context.close(), 75);
+  } else {
+    context.close();
+  }
+  livePlay.querySelector('path').setAttribute('d', 'M8 4 L26 15 8 26 Z');
+  livePlay.setAttribute('aria-label', 'Запустить живое дыхание');
+  liveState.textContent = message;
+}
+
+async function startLive() {
+  if (live) return;
+  audio.pause();
+  closeVideo();
+  meter.fill(0);
+  liveClock.textContent = '0:00';
+  drawLive();
+  let context;
+  try {
+    context = new AudioContext({sampleRate: 16000});
+  } catch {
+    try {
+      context = new AudioContext();
+    } catch {
+      liveState.textContent = 'Браузер не поддерживает живой звук';
+      return;
+    }
+  }
+  const session = live = {context};
+  livePlay.querySelector('path').setAttribute('d', 'M6 6h18v18H6z');
+  livePlay.setAttribute('aria-label', 'Остановить живое дыхание');
+  liveState.textContent = 'Запуск…';
+  try {
+    if (!context.audioWorklet) {
+      stopLive('Для синтеза нужен браузер с AudioWorklet и HTTPS');
+      return;
+    }
+    await Promise.all([context.resume(), context.audioWorklet.addModule('breath.js')]);
+    if (live !== session) return;
+    const node = session.node = new AudioWorkletNode(context, 'breath-001', {
+      numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1]
+    });
+    const volume = session.volume = context.createGain();
+    node.onprocessorerror = () => {
+      if (live === session) stopLive('Сбой синтеза. Запустите снова.');
+    };
+    node.port.onmessage = ({data}) => {
+      if (live !== session) return;
+      const seconds = Math.floor(data.seconds);
+      liveClock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      meter.copyWithin(0, 1);
+      meter[meter.length - 1] = data.peak;
+      if (!document.hidden) drawLive();
+    };
+    volume.gain.setValueAtTime(0, context.currentTime);
+    volume.gain.linearRampToValueAtTime(1, context.currentTime + .025);
+    node.connect(volume).connect(context.destination);
+    const status = () => {
+      if (live === session) liveState.textContent = context.state === 'running' ? 'Синтез · без ограничения' : 'Звук приостановлен браузером';
+    };
+    context.onstatechange = status;
+    status();
+  } catch {
+    if (live === session) stopLive('Синтез не запустился. Попробуйте снова.');
+  }
+}
+
+function selectMode(isLive) {
+  liveMode.setAttribute('aria-pressed', String(isLive));
+  recordMode.setAttribute('aria-pressed', String(!isLive));
+  document.querySelector('#record-panel').hidden = isLive;
+  document.querySelector('#record-note').hidden = isLive;
+  livePanel.hidden = !isLive;
+  document.querySelector('#live-note').hidden = !isLive;
+}
+
+livePlay.onclick = () => live ? stopLive() : startLive();
+liveMode.onclick = () => {
+  selectMode(true);
+  startLive();
+};
+recordMode.onclick = () => {
+  if (livePanel.hidden) return;
+  const wasPlaying = Boolean(live);
+  stopLive();
+  selectMode(false);
+  if (wasPlaying) audio.play().catch(nativeControls);
+};
+window.addEventListener('pagehide', () => {stopLive(); audio.pause();});
+window.addEventListener('resize', drawLive);
+document.querySelector('.modes').hidden = false;
+if (location.hash === '#live') {
+  selectMode(true);
+  drawLive();
+}
+
 let frame;
 function closeVideo() {
   if (!frame) return;
@@ -85,6 +224,7 @@ for (const link of document.querySelectorAll('.watch')) {
     const open = frame && frame.previousElementSibling === actions;
     closeVideo();
     if (open) return;
+    stopLive();
     audio.pause();
     frame = document.createElement('iframe');
     frame.title = actions.parentElement.querySelector('h3').textContent;
@@ -96,5 +236,8 @@ for (const link of document.querySelectorAll('.watch')) {
     frame.scrollIntoView({block:'nearest'});
   };
 }
-audio.addEventListener('play', closeVideo);
+audio.addEventListener('play', () => {
+  if (!livePanel.hidden) audio.pause();
+  else closeVideo();
+});
 waveform().catch(nativeControls);

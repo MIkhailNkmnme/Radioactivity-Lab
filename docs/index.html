@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="16 секунд первого звучания Лабы. Слушать опыт 001 «Дыхание», познакомиться с мультфильмом «Контакт» и песней Kraftwerk.">
+  <meta name="description" content="Живой синтез без ограничения времени и 16 секунд восстановленной записи. Слушать опыт 001 «Дыхание», познакомиться с мультфильмом «Контакт» и песней Kraftwerk.">
   <title>001 · Дыхание — Radioactivity Lab</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="player.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="player.js?v=2" defer></script>
 </head>
 <body>
   <header>
@@ -19,23 +19,43 @@
       <h1 id="title">Дыхание</h1>
       <p class="intro">Источник звука неподвижен. В какой момент вам кажется, что он приближается или отдаляется?</p>
       <div class="player">
-        <audio controls preload="none" src="001-Dyhanie.wav" aria-label="Дыхание"></audio>
-        <div class="transport" hidden>
-          <button id="play" aria-label="Слушать Дыхание"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 4 L26 15 8 26 Z"/></svg></button>
-          <div class="timeline">
-            <div class="track">
-              <canvas aria-hidden="true"></canvas>
-              <input aria-label="Позиция в записи, секунды" type="range" min="0" max="16" step="0.01" value="0">
+        <div class="modes" role="group" aria-label="Режим звучания" hidden>
+          <button id="record-mode" aria-pressed="true" aria-controls="record-panel">Запись</button>
+          <button id="live-mode" aria-pressed="false" aria-controls="live-panel">∞ Живое дыхание</button>
+        </div>
+        <div id="record-panel">
+          <audio controls preload="none" src="001-Dyhanie.wav" aria-label="Дыхание"></audio>
+          <div class="transport" hidden>
+            <button class="round" id="play" aria-label="Слушать Дыхание"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 4 L26 15 8 26 Z"/></svg></button>
+            <div class="timeline">
+              <div class="track">
+                <canvas aria-hidden="true"></canvas>
+                <input aria-label="Позиция в записи, секунды" type="range" min="0" max="16" step="0.01" value="0">
+              </div>
+              <div class="scale"><span id="elapsed">0:00</span><span>0:16</span></div>
             </div>
-            <div class="scale"><span id="elapsed">0:00</span><span>0:16</span></div>
+          </div>
+          <div class="meta">
+            <span>WAV · 16 кГц · моно</span>
+            <a href="001-Dyhanie.wav" download>Скачать WAV ↓</a>
           </div>
         </div>
-        <div class="meta">
-          <span>WAV · 16 кГц · моно</span>
-          <a href="001-Dyhanie.wav" download>Скачать WAV ↓</a>
+        <div id="live-panel" hidden>
+          <div class="transport">
+            <button id="live-play" class="round" aria-label="Запустить живое дыхание"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 4 L26 15 8 26 Z"/></svg></button>
+            <div class="timeline">
+              <div class="track"><canvas aria-hidden="true"></canvas></div>
+              <div class="scale"><span id="live-clock">0:00</span><span>Последние 16 с</span></div>
+            </div>
+          </div>
+          <div class="meta">
+            <span id="live-state" role="status">Готов к запуску</span>
+            <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/docs/breath.js">Код синтеза ↗</a>
+          </div>
         </div>
       </div>
-      <p class="note">Первый генератор сразу отправлял звук на динамики. Эти 16 секунд заново рассчитаны по его формулам. Два колебания связаны между собой, громкость постепенно меняется. Для повторяемости мы зафиксировали случайную составляющую шума. <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/demo_001.py">Код генератора ↗</a></p>
+      <p class="note" id="record-note">Первые 16 секунд заново рассчитаны по формулам генератора 001. В этой версии шум зафиксирован, поэтому при каждом запуске вы слышите один и тот же фрагмент. <a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/demo_001.py">Код генератора ↗</a></p>
+      <p class="note" id="live-note" hidden>Браузер непрерывно рассчитывает звук. Два колебания связаны между собой, громкость меняется, каждый запуск добавляет новый рисунок шума. График показывает последние 16 секунд. Чтобы закончить, нажмите ■.</p>
     </section>
     <h2>Звук и контакт</h2>
     <div class="works">
