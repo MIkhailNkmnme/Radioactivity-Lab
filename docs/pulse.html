@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>005 · Пульс — Radioactivity Lab</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="pulse.css">
+  <script src="pulse.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://github.com/MIkhailNkmnme/Radioactivity-Lab"><span aria-hidden="true">☢</span> Radioactivity Lab</a>
+    <a href="./">← 001 · Дыхание</a>
+  </header>
+  <main>
+    <div class="label">Опыт 005 &nbsp; / &nbsp; Внутреннее время</div>
+    <h1>Пульс</h1>
+    <p class="intro">Три ритма идут каждый в своём темпе. Когда они сблизятся, возникнет ли звук?</p>
+    <section class="player" aria-label="Осцилляторы в тишине">
+      <div class="player-tools">
+        <div class="modes" role="group" aria-label="Связь осцилляторов">
+          <button id="linked" aria-pressed="true">Со связью</button>
+          <button id="free" aria-pressed="false">Без связи</button>
+        </div>
+        <div class="level">
+          <label for="level">Громкость</label>
+          <input type="range" id="level" min="0" max="100" value="70">
+          <output id="percent" for="level">70%</output>
+        </div>
+      </div>
+      <div class="key"><span>0,17 Гц</span><span>0,23 Гц</span><span>0,31 Гц</span></div>
+      <canvas id="pulse" role="img" aria-label="Три фазы на окружности и их синусы за последние 16 секунд"></canvas>
+      <div class="meters">
+        <label>Согласованность <output id="sync"></output><meter min="0" max="1" id="sync-bar"></meter><small>Порог 0,73</small></label>
+        <label>Энергия <output id="energy"></output><meter min="0" max="1" id="energy-bar"></meter><small>Порог 0,65</small></label>
+      </div>
+      <div class="scope scope-controls">
+        <div><button id="play">▶ Пуск</button><button id="reset">Сначала</button></div>
+        <time id="elapsed">0,00 с</time>
+      </div>
+      <div class="meta" id="status" role="status"></div>
+    </section>
+    <p class="note">Вход всё время равен нулю. Микрофон выключен. Переключите связь, чтобы начать с тех же трёх фаз и сравнить время первой ноты. Громкость влияет только на воспроизведение.</p>
+    <h2>Когда звучит нота</h2>
+    <p>Точки показывают фазы, линии — их движение за последние 16 секунд. Цветные частоты задают скорость этих движений. Высоту слышимой ноты вы увидите в журнале.</p>
+    <p>Чем ближе точки, тем выше согласованность. Энергия меняется медленнее. Когда оба порога достигнуты и с прошлой ноты прошло хотя бы 4 секунды, модель издаёт звук и расходует 45% энергии.</p>
+    <p class="note">Последние 8 нот · значения в момент срабатывания</p>
+    <ol id="events" aria-label="Последние ноты"></ol>
+  </main>
+  <footer><a href="https://github.com/MIkhailNkmnme/Radioactivity-Lab/blob/main/oscillators_005.py">Модель 005 ↗</a> · Шаг 50 мс · Состояние сохраняется только до перезапуска страницы.</footer>
+</body>
+</html>

@@ -60,6 +60,8 @@ python3 demo_004.py
 
 ### 005 · Пульс
 
+[▶ Открыть Пульс в браузере](https://mikhailnkmnme.github.io/Radioactivity-Lab/pulse.html). Вход равен нулю, как на этапе А. Оба режима начинают с одинаковых фаз.
+
 ```bash
 python3 demo_005.py
 ```
